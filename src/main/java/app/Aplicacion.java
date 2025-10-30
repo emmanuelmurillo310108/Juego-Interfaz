@@ -6,7 +6,7 @@ import model.*;
 
 public class Aplicacion {
     private static Random random = new Random();
-
+//la bienvenida del juego y mensajes
     public static void main(String[] args) {
         JOptionPane.showMessageDialog(null, "Bienvenido a J RPG");
 
@@ -26,7 +26,7 @@ public class Aplicacion {
 
         JOptionPane.showMessageDialog(null, "Gracias por jugar");
     }
-
+    //eleccion del personaje
     private static Personaje elegirPersonaje() {
         String[] opciones = {"Mago", "Arquero", "Guerrero", "Vikingo", "Bruja"};
         int eleccion = JOptionPane.showOptionDialog(
@@ -50,7 +50,7 @@ public class Aplicacion {
             case 4 -> new Bruja("Temporal");
             default -> null;
         };
-
+//muestra la informacion de la clase elegida
         String info = "Clase: " + temp.getClass().getSimpleName() + "\n"
                 + "HP: " + temp.getHpMaximo() + "\n"
                 + "Ataque: " + temp.getAtaque() + "\n"
@@ -64,7 +64,7 @@ public class Aplicacion {
 
         String nombre = JOptionPane.showInputDialog("Ingresa el nombre de tu personaje:");
         if (nombre == null || nombre.trim().isEmpty()) nombre = "Jugador";
-
+//aca muestra el nombre que nombre se el asigna al personaje
         return switch (eleccion) {
             case 0 -> new Mago(nombre);
             case 1 -> new Arquero(nombre);
@@ -74,7 +74,7 @@ public class Aplicacion {
             default -> null;
         };
     }
-
+//genera un numero aleatorio para asignar el enemigo usando switch
     private static Enemigo generarEnemigoAleatorio() {
         int tipo = random.nextInt(3);
         return switch (tipo) {
@@ -83,13 +83,13 @@ public class Aplicacion {
             default -> new Dragon("Dragón", 120, 35, 15, 80);
         };
     }
-
+//aquí se genera el campo de batalla mostrando el estado del jugador y el enemigo
     private static void batalla(Personaje jugador, Enemigo enemigo) {
         while (jugador.estaVivo() && enemigo.estaVivo()) {
             String estado = "=== ESTADO ===\n"
                     + jugador.getNombre() + " - HP: " + jugador.getHp() + "/" + jugador.getHpMaximo() + "\n"
                     + enemigo.getNombre() + " - HP: " + enemigo.getHp() + "\n\n";
-
+//las opciones para cada accion
             String[] acciones = {"Atacar", "Habilidad Especial", "Rendirse"};
             int opcion = JOptionPane.showOptionDialog(
                     null,
@@ -101,12 +101,12 @@ public class Aplicacion {
                     acciones,
                     acciones[0]
             );
-
+//la opcion de rendirse
             if (opcion == -1 || opcion == 2) {
                 JOptionPane.showMessageDialog(null, jugador.getNombre() + " se rinde");
                 return;
             }
-
+//ataque normal (llamando la funcion de la clase Enemigo)
             switch (opcion) {
                 case 0 -> {
                     int dañoReal = Math.max(0, jugador.getAtaque() - enemigo.getDefensa());
@@ -115,18 +115,19 @@ public class Aplicacion {
                     JOptionPane.showMessageDialog(null, enemigo.getNombre() + " recibe " + dañoReal +
                             " puntos de daño.\nHP restante: " + enemigo.getHp());
                 }
+//ataque especial (llamando la funcion de la clase Personaje)
                 case 1 -> {
                     JOptionPane.showMessageDialog(null, jugador.getNombre() + " usa su habilidad especial");
                     jugador.habilidadEspecial();
                 }
             }
-
+//confirma si el hp del enemigo es 0
             if (!enemigo.estaVivo()) {
                 JOptionPane.showMessageDialog(null, "Has derrotado a " + enemigo.getNombre() + "!");
                 jugador.ganarExperiencia(enemigo.getExperienciaOtorgada());
                 return;
             }
-
+//confirma si el hp del jugador es 0
             enemigo.atacar(jugador);
             if (!jugador.estaVivo()) {
                 JOptionPane.showMessageDialog(null,  jugador.getNombre() + " ha sido derrotado!");
